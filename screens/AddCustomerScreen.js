@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -14,12 +14,21 @@ import axios from 'axios';
 const BASE_URL = 'https://kami-backend-5rs0.onrender.com';
 const PRIMARY_COLOR = '#e91e63';
 
-export default function AddCustomerScreen({ navigation }) {
-  const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
+export default function AddCustomerScreen({ route, navigation }) {
+  const customer = route?.params?.customer;
+  const isEdit = !!customer;
+
+  const [name, setName] = useState(customer?.name || '');
+  const [phone, setPhone] = useState(customer?.phone || '');
   const [loading, setLoading] = useState(false);
 
-  const handleAddCustomer = async () => {
+  useEffect(() => {
+    navigation.setOptions({
+      title: isEdit ? 'Add customer' : 'Add customer',
+    });
+  }, [navigation, isEdit]);
+
+  const handleSubmit = async () => {
     if (!name.trim()) {
       Alert.alert('Validation Error', 'Please enter customer name');
       return;
@@ -32,17 +41,23 @@ export default function AddCustomerScreen({ navigation }) {
     try {
       setLoading(true);
       const token = await AsyncStorage.getItem('userToken');
-      const response = await axios.post(
-        `${BASE_URL}/customers`,
-        { name: name.trim(), phone: phone.trim() },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
+      const headers = { Authorization: `Bearer ${token}` };
 
-      if (response.data) {
+      if (isEdit) {
+        await axios.put(
+          `${BASE_URL}/customers/${customer._id}`,
+          { name: name.trim(), phone: phone.trim() },
+          { headers },
+        );
+        Alert.alert('Success', 'Customer updated successfully', [
+          { text: 'OK', onPress: () => navigation.goBack() },
+        ]);
+      } else {
+        await axios.post(
+          `${BASE_URL}/customers`,
+          { name: name.trim(), phone: phone.trim() },
+          { headers },
+        );
         Alert.alert('Success', 'Customer added successfully', [
           { text: 'OK', onPress: () => navigation.goBack() },
         ]);
@@ -51,7 +66,7 @@ export default function AddCustomerScreen({ navigation }) {
       const errorMsg =
         error.response?.data?.errors?.[0]?.msg ||
         error.response?.data?.error ||
-        'Failed to add customer';
+        (isEdit ? 'Failed to update customer' : 'Failed to add customer');
       Alert.alert('Error', errorMsg);
     } finally {
       setLoading(false);
@@ -84,14 +99,14 @@ export default function AddCustomerScreen({ navigation }) {
       {/* Submit Button */}
       <TouchableOpacity
         style={styles.button}
-        onPress={handleAddCustomer}
+        onPress={handleSubmit}
         disabled={loading}
         activeOpacity={0.8}
       >
         {loading ? (
           <ActivityIndicator size="small" color="#ffffff" />
         ) : (
-          <Text style={styles.buttonText}>Add</Text>
+          <Text style={styles.buttonText}>{isEdit ? 'Update' : 'Add'}</Text>
         )}
       </TouchableOpacity>
     </View>

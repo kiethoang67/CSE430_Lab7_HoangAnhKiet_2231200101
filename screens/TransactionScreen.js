@@ -124,10 +124,7 @@ export default function TransactionScreen({ navigation }) {
       {/* Floating Action Button */}
       <TouchableOpacity
         style={styles.fab}
-        onPress={() => {
-          // If there is an add transaction screen or prompt
-          Alert.alert('Info', 'Add Transaction feature clicked');
-        }}
+        onPress={() => navigation.navigate('AddTransaction')}
         activeOpacity={0.8}
       >
         <Ionicons name="add" size={32} color="#ffffff" />

@@ -10,8 +10,10 @@ import LoginScreen from './screens/LoginScreen';
 import HomeScreen from './screens/HomeScreen';
 import CustomerScreen from './screens/CustomerScreen';
 import AddCustomerScreen from './screens/AddCustomerScreen';
+import CustomerDetailScreen from './screens/CustomerDetailScreen';
 import TransactionScreen from './screens/TransactionScreen';
 import TransactionDetailScreen from './screens/TransactionDetailScreen';
+import AddTransactionScreen from './screens/AddTransactionScreen';
 import SettingScreen from './screens/SettingScreen';
 
 import AddServiceScreen from './components/AddServiceScreen';
@@ -98,6 +100,16 @@ export default function App() {
             name="AddCustomer"
             component={AddCustomerScreen}
             options={{ title: 'Add customer' }}
+          />
+          <Stack.Screen
+            name="CustomerDetail"
+            component={CustomerDetailScreen}
+            options={{ title: 'Customer detail' }}
+          />
+          <Stack.Screen
+            name="AddTransaction"
+            component={AddTransactionScreen}
+            options={{ title: 'Add transaction' }}
           />
           <Stack.Screen
             name="AddService"

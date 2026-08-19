@@ -47,9 +47,8 @@ export default function TransactionDetailScreen({ route, navigation }) {
   const handleCancelTransaction = useCallback(() => {
     Alert.alert(
       'Warning',
-      'Are you sure you want to cancel this transaction?',
+      'Are you sure you want to cancel this transaction? This will affect the customer transaction information',
       [
-        { text: 'CANCEL', style: 'cancel' },
         {
           text: 'YES',
           onPress: async () => {
@@ -61,17 +60,20 @@ export default function TransactionDetailScreen({ route, navigation }) {
               Alert.alert('Success', 'Transaction cancelled successfully');
               fetchTransactionDetail();
             } catch (error) {
-              Alert.alert('Error', 'Failed to cancel transaction');
+              const errorMsg =
+                error.response?.data?.error || 'Failed to cancel transaction';
+              Alert.alert('Error', errorMsg);
             }
           },
         },
+        { text: 'CANCEL', style: 'cancel' },
       ],
     );
   }, [id, fetchTransactionDetail]);
 
-  const handleSeeRawData = useCallback(() => {
+  const handleSeeMoreDetails = useCallback(() => {
     if (transaction) {
-      Alert.alert('Raw Data', JSON.stringify(transaction, null, 2));
+      Alert.alert('Transaction Details', JSON.stringify(transaction, null, 2));
     }
   }, [transaction]);
 
@@ -87,12 +89,14 @@ export default function TransactionDetailScreen({ route, navigation }) {
           />
         </MenuTrigger>
         <MenuOptions customStyles={menuOptionsStyles}>
-          <MenuOption onSelect={handleSeeRawData} text="See current raw data" />
-          <MenuOption onSelect={handleCancelTransaction} text="Cancel transaction" />
+          <MenuOption onSelect={handleSeeMoreDetails} text="See more details" />
+          <MenuOption onSelect={handleCancelTransaction}>
+            <Text style={styles.cancelOptionText}>Cancel transaction</Text>
+          </MenuOption>
         </MenuOptions>
       </Menu>
     ),
-    [handleSeeRawData, handleCancelTransaction],
+    [handleSeeMoreDetails, handleCancelTransaction],
   );
 
   useLayoutEffect(() => {
@@ -239,10 +243,12 @@ const menuOptionsStyles = {
   optionsContainer: {
     padding: 5,
     borderRadius: 8,
+    width: 170,
   },
   optionText: {
-    fontSize: 16,
-    padding: 5,
+    fontSize: 15,
+    padding: 6,
+    color: '#222222',
   },
 };
 
@@ -267,6 +273,12 @@ const styles = StyleSheet.create({
   },
   headerMenuIcon: {
     marginRight: 15,
+  },
+  cancelOptionText: {
+    fontSize: 15,
+    padding: 6,
+    color: PRIMARY_COLOR,
+    fontWeight: '600',
   },
   sectionHeader: {
     fontSize: 16,

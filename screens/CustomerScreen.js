@@ -49,7 +49,11 @@ export default function CustomerScreen({ navigation }) {
   };
 
   const renderCustomerItem = ({ item }) => (
-    <View style={styles.card}>
+    <TouchableOpacity
+      style={styles.card}
+      activeOpacity={0.7}
+      onPress={() => navigation.navigate('CustomerDetail', { id: item._id })}
+    >
       <View style={styles.cardInfo}>
         <Text style={styles.infoLine} numberOfLines={1}>
           <Text style={styles.label}>Customer: </Text>
@@ -71,7 +75,7 @@ export default function CustomerScreen({ navigation }) {
         <MaterialCommunityIcons name="crown" size={28} color={PRIMARY_COLOR} />
         <Text style={styles.badgeText}>{getLoyaltyText(item.loyalty)}</Text>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 
   return (
@@ -127,7 +131,6 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     borderWidth: 1,
     borderColor: '#e0e0e0',
-    // Elevation & shadow
     elevation: 2,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
